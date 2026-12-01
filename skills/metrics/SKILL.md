@@ -44,6 +44,7 @@ Primary metrics:
 | `tokens_before_open` / `tokens_after_open` | The same tokens (Claude + Codex) split at the PR's `createdAt` by each message's timestamp | Before: planning, critique and pre-PR review rounds. After: CI fixes and review feedback |
 | `regressions` | Issues labelled `regression` whose body says `Regressed by #<PR>` | Tests and review: what let the defect through |
 | `hours_to_merge` | PR opened → merged | Where PRs wait (CI time, review loops) |
+| `days_first_commit_to_open` | Earliest commit on the PR → PR opened | How long work sat before the PR existed. It does not say why (waiting on a decision, local checks, or idle) |
 
 Secondary: `commits_after_open` (commits pushed after the PR was opened).
 It mixes CI fixes, review feedback, and flows that open the PR before CI
