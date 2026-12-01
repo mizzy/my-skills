@@ -107,6 +107,7 @@ export function buildRows({ prs, runs, failedJobs = new Map(), regressionBodies,
       branch: pr.headRefName,
       title: pr.title,
       merged_at: pr.mergedAt,
+      days_first_commit_to_open: firstCommitToOpenDays(pr.commits, opened),
       hours_to_merge: Math.round((Date.parse(pr.mergedAt) - opened) / 36e5 * 10) / 10,
       ci_failed_rounds: failedShas.get(pr.headRefName)?.size ?? 0,
       ci_failed_kinds: kindCell(pr.headRefName),
@@ -119,6 +120,13 @@ export function buildRows({ prs, runs, failedJobs = new Map(), regressionBodies,
       commits_after_open: pr.commits.filter((c) => Date.parse(c.committedDate) > opened).length,
     };
   });
+}
+
+// Days from the branch's earliest commit to the PR being opened (0 when every commit came after).
+// Commits merged in from the base branch count too, so a long-lived branch can read high.
+function firstCommitToOpenDays(commits, opened) {
+  const first = Math.min(opened, ...commits.map((c) => Date.parse(c.committedDate)));
+  return Math.round((opened - first) / 864e5 * 10) / 10;
 }
 
 export function summarize(rows) {

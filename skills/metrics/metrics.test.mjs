@@ -41,7 +41,7 @@ test('buildRows joins GitHub data and tokens by branch', () => {
   const rows = buildRows({
     prs: [{
       number: 7, title: 'fix, "x"', headRefName: 'issue-1', createdAt: '2026-11-01T00:00:00Z', mergedAt: '2026-11-01T12:00:00Z',
-      commits: [{ committedDate: '2026-10-31T23:00:00Z' }, { committedDate: '2026-11-01T01:00:00Z' }],
+      commits: [{ committedDate: '2026-10-30T12:00:00Z' }, { committedDate: '2026-11-01T01:00:00Z' }],
     }],
     runs: [
       { databaseId: 1, headBranch: 'issue-1', headSha: 'a', conclusion: 'failure' },
@@ -57,7 +57,7 @@ test('buildRows joins GitHub data and tokens by branch', () => {
     codex: new Map([['issue-1', [{ ts: Date.parse('2026-11-01T00:00:00Z'), tokens: 50 }]]]),
   });
   assert.deepEqual(rows[0], {
-    pr: 7, branch: 'issue-1', title: 'fix, "x"', merged_at: '2026-11-01T12:00:00Z', hours_to_merge: 12,
+    pr: 7, branch: 'issue-1', title: 'fix, "x"', merged_at: '2026-11-01T12:00:00Z', days_first_commit_to_open: 1.5, hours_to_merge: 12,
     ci_failed_rounds: 1, ci_failed_kinds: 'Feature Isolation:1;Test:1;Workspace tests:1', ci_rounds: 3,
     claude_tokens: 100, codex_tokens: 50, tokens_before_open: 110, tokens_after_open: 40, regressions: 1, commits_after_open: 1,
   });
