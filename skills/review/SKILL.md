@@ -51,14 +51,37 @@ Review all changes against:
 - Tests are meaningful (not just asserting true)
 - No missing test cases from the plan
 
-#### 3. Fix Issues Found
+#### 3. Check What the Change Breaks Outside the Diff
+
+Reading the diff only shows what changed, not what depends on it. Do this
+in round 1, and again in any later round whose fixes changed a different
+symbol.
+
+- **Find the dependents.** For each symbol the diff adds, changes, or
+  removes, find its callers and consumers outside the diff. Include other
+  commands that route through the changed code (e.g. a change made for
+  `plan` also runs under `apply`, `destroy`, and state refresh), and the
+  tests of every crate/package that depends on the changed one. Look past
+  symbol search too: serialized output, file and wire formats, config keys,
+  and feature flags that read the changed value.
+- **Name the fact that makes it safe.** Usually one fact covers most
+  dependents (e.g. "the new check only rejects inputs that main already
+  rejected"). Write it down.
+- **Prove it by running code, not by reading.** Run the named tests in the
+  dependent crates/packages, or run the binary on the other commands, and
+  keep the output. A conclusion reached only by reading the code counts as
+  unproven. If it cannot be run, say that it is unproven.
+- **Report** the dependents that broke (treat as issues for step 4) and
+  the ones you cleared, with the command that cleared each.
+
+#### 4. Fix Issues Found
 
 If any issues are found:
 - Fix them immediately
 - Re-run **verify** to ensure fixes don't break anything
 - Continue to the next review round
 
-#### 4. Clean Round
+#### 5. Clean Round
 
 If a round finds no issues, note it and continue to the next round. Even if round 3 is clean, still run rounds 4 and 5 - fresh eyes catch different things.
 
