@@ -158,8 +158,25 @@ Surface options + measurements to the user, then wait. The choice is
 the user's. Only when the issue body unambiguously endorses one option
 (or earlier user instruction did) may you proceed without asking.
 
-**Exception — proceed without asking when the three lenses uniquely
-select one option.** Evaluate every option under all three:
+**Exception — proceed without asking when the supported-surface gate
+passes and the three lenses uniquely select one option.**
+
+**Gate (check first): is the form supported?** The input that fails, and
+every form the chosen option would make work or newly judge, must be
+supported. A form is supported when at least one holds:
+
+- it is listed under "Supported uses" in the feature's design or issue;
+- it is used in a real configuration (name the file);
+- it worked before and a merged change broke it (name the PR).
+
+If none holds for some form, the exception does not apply. Stop and ask
+the user, offering in this order: reject the form, leave it as today and
+file an issue, support it. For "reject", say whether it can be decided
+from the syntax at that place or needs values followed through
+references, functions or modules; the second is a new mechanism and
+counts as much as supporting the form.
+
+Then evaluate every option under all three lenses:
 
 1. **Long-term view** — which option keeps working as new callers /
    features arrive, vs. which one accumulates carve-outs?
@@ -170,9 +187,10 @@ select one option.** Evaluate every option under all three:
    upstream seam, vs. which one filters / guards / patches at
    consumer sites?
 
-If **all three lenses point to the same option**, that is not a
-judgement call — proceed with it without asking. Note in the PR body
-which option was taken and that the three lenses uniquely selected it.
+If the gate passes and **all three lenses point to the same option**,
+that is not a judgement call — proceed with it without asking. Note in
+the PR body which option was taken, that the three lenses uniquely
+selected it, and the evidence that the form is supported.
 
 Only when the three lenses disagree (e.g. one option is more
 type-safe but has wider blast radius; another is narrower but leaves
@@ -187,11 +205,23 @@ Right. Measure freely; decide never.
 
 ### Step 4.6: Root-cause fixes only — no bandaids, no per-symptom carve-outs
 
-**This rule applies to every bug-fix Issue picked up in this flow.** When
-fixing a bug, fix the root cause, not the symptom. If the same broken
-invariant produces symptoms in multiple code paths, the correct fix is
-the *one* upstream change that restores the invariant, not a filter /
-guard / carve-out at every consumer site.
+**This rule applies to every bug-fix Issue picked up in this flow.** An
+Issue is a bug fix only when the failing input passes the Step 4.5 gate
+(the form is supported). If it does not, the Issue is a scope question
+whatever its label says: stop and ask as Step 4.5 describes.
+
+When fixing a bug, fix the root cause, not the symptom. If the same
+broken invariant produces symptoms in multiple code paths, the correct
+fix is the *one* upstream change that restores the invariant, not a
+filter / guard / carve-out at every consumer site.
+
+**Sibling site or new form?** A sibling site is another code path that
+handles the same supported input (`apply`, `destroy`, `refresh`, `plan`,
+the LSP). Fix all of them in this PR. A new form is a different input: a
+different syntactic position, a different kind of expression, a
+combination with another feature. New forms are not sibling sites; do
+not fold them into this PR. When the user decides to support or reject
+one, file a new Issue at that moment.
 
 - **Never propose "minimal fix in this PR, follow-up issue for the
   rest"** when "the rest" is the same class of bug at sibling call
@@ -211,7 +241,8 @@ guard / carve-out at every consumer site.
 - **When in doubt, pick the broader fix.** Past failure mode: shrinking
   scope and offering a follow-up has been pushed back on every single
   time. Do not present "fix here + follow-up for sibling" — fix the
-  root once.
+  root once. "Broader" means more code paths for the same supported
+  input. It never means more input forms.
 - **Prefer type-level solutions when the language supports them.**
   Newtypes, tagged unions, typestate — over runtime filters at every
   consumer. Make the broken state unrepresentable.
@@ -222,8 +253,11 @@ PR, label the Issue `regression` and add `Regressed by #<PR>` to its body
 these lines as defects that got past the workflow; an unlabelled regression
 is invisible to it.
 
-If the Issue is not a bug fix (e.g., a new feature or refactor), this
-step is a no-op — proceed to Step 5.
+If the Issue is not a bug fix (e.g., a new feature or refactor), build
+only the forms its "Supported uses" lists and proceed to Step 5. When
+review or a question to the user adds a form or a new judgement that the
+Issue did not list, file a new Issue for it and keep this PR to the
+Issue's own body, unless the user says to fold it in.
 
 ### Step 4.7: Long-term view alongside root-cause
 
@@ -364,8 +398,12 @@ After verify passes:
   make a broken state unrepresentable will look like `yagni:` "one
   implementation, inline it" to a complexity-only reviewer. Those are
   deliberate type-safety choices — discard such findings rather than
-  handing them to Codex. Everything else `/ponytail-review` flags is
-  fair game.
+  handing them to Codex. This covers only the *shape* of the fix for a
+  supported form. A `yagni:` finding that says the code serves a form
+  nobody uses or the design does not list is not a type-safety question:
+  keep it, check it against the Step 4.5 gate, and if the form is not
+  supported bring it to the user before Codex builds further on it.
+  Everything else `/ponytail-review` flags is fair game.
 - Merge the surviving findings from both reviews into one concrete list,
   hand it to Codex (via the **codex** skill), and have **Codex apply the
   edits**. Do not edit the files yourself.
