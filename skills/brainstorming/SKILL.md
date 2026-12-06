@@ -37,6 +37,11 @@ All brainstorming artifacts are created in this worktree.
 
 Ask questions **one at a time**. Do not dump a list of questions. Each answer may change the next question.
 
+Before Step 4, ask where the user intends to write or apply the feature
+and which nearby forms they do not intend. Do not compose the list of
+positions yourself and ask for approval of it: approval of your list is
+not evidence the user wants that breadth.
+
 ### Step 4: Propose Approaches
 
 Present 2-3 approaches with trade-offs:
@@ -53,11 +58,22 @@ Get user approval before proceeding.
 Save to `docs/specs/YYYY-MM-DD-<topic>-design.md` in the worktree.
 
 Contents:
-- Goal
+- Goal: the user's purpose in one sentence, in their words, and the
+  concrete place that is blocked today (a real config, or the request's
+  own example)
+- Supported uses (required): every place and form in which the feature
+  may be written or applied, each as a code example. This list is
+  closed: a form that is not listed is not supported.
+- Not supported (required): the nearby forms a reader would expect to
+  work, each with what happens instead — rejected with an error, or left
+  as today. Prefer rejection that can be decided from the syntax at that
+  place. A rejection that needs values followed through references,
+  functions or modules is a feature of its own; list it as "left as
+  today" unless the user asks for it.
 - Chosen approach and rationale
 - Key design decisions
 - File structure / architecture
-- Edge cases and constraints
+- Edge cases and constraints (within the supported uses only)
 
 ### Step 6: Invoke Plan Skill
 
@@ -73,6 +89,8 @@ Before presenting to user:
 - Does the design cover all discussed requirements?
 - Are there ambiguities or gaps?
 - Is the plan actionable with no placeholders?
+- Does every plan task serve a form listed under Supported uses? Remove
+  tasks that serve an unlisted form.
 
 ### Step 8: User Review
 
@@ -97,7 +115,7 @@ gh pr merge --auto --squash
 Create one Issue per task from the plan:
 
 - **Title**: Clear, actionable task description
-- **Body**: Include relevant context from the plan (files to touch, test approach, acceptance criteria)
+- **Body**: Include relevant context from the plan (files to touch, test approach, acceptance criteria). Copy the design's "Supported uses" and "Not supported" lists into every Issue, so that pick-issue and reviewers can tell a bug from a scope question without opening the design.
 - **Labels**: Auto-assign appropriate labels:
   - Type: `enhancement`, `bug`, `refactor`, `docs`, `test`
   - Language: `rust`, `go`, `ruby`, `typescript`, `terraform` (based on files involved)
