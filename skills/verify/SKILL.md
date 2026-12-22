@@ -47,6 +47,18 @@ Before stating that anything works:
 
 Detect the project's actual setup.
 
+## How Much to Check
+
+Run each command once per verify pass. Run it again after the code
+changes; do not repeat a command that passed when nothing changed since.
+Do not add benchmarks or old-versus-new comparisons unless the task asks
+for them. For a bug that is hard to reproduce, or a risky change such as
+a migration, check as much as you need to.
+
+Inside **review** rounds, the **review** skill sets the scope: the tests
+for what a round's fixes changed, then one full verify pass after the
+last round.
+
 ## Forbidden Language
 
 These phrases indicate a claim without evidence:

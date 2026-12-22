@@ -17,6 +17,9 @@ description: "Use after verify passes - runs 5 rounds of self-review against the
 
 ### For Each Round (1 through 5):
 
+Launch a separate review agent for each round, so that each round reads
+the current diff fresh. Do not reuse the agent of an earlier round.
+
 #### 1. Examine the Diff
 
 Review all changes against:
@@ -76,9 +79,20 @@ symbol.
 
 #### 4. Fix Issues Found
 
-If any issues are found:
+Judge each finding yourself before acting on it, whoever raised it (a
+review agent, `/code-review`, Codex). Check it against the code and the
+spec. A finding is not valid because a reviewer said so, and an invalid
+objection is not a reason to stop or to change the code. Drop the
+findings that do not hold, and list each with the reason in the round's
+report.
+
+If any issues hold:
 - Fix them immediately
-- Re-run **verify** to ensure fixes don't break anything
+- Re-run the tests for what this round's fixes changed, and confirm they
+  pass. Leave the full **verify** to the end (see "After 5 Rounds").
+- Exception: when the fixes touch a shared part — a type, function, or
+  setting used from more than one package or module — run the full
+  **verify** in this round too.
 - Continue to the next review round
 
 #### 5. Clean Round
@@ -87,9 +101,13 @@ If a round finds no issues, note it and continue to the next round. Even if roun
 
 ### After 5 Rounds
 
+Run the full **verify** once after the last round. This run is required
+and cannot be skipped, even when the last round found nothing.
+
 Report summary:
 - Total issues found and fixed per round
 - Remaining concerns (if any)
+- What you could not check, and why
 - Confidence level
 
 If all 5 rounds pass clean or all issues were resolved, the review is complete. Hand control back to **pick-issue** for PR creation.
