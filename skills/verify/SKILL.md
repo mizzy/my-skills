@@ -55,6 +55,10 @@ Do not add benchmarks or old-versus-new comparisons unless the task asks
 for them. For a bug that is hard to reproduce, or a risky change such as
 a migration, check as much as you need to.
 
+Inside **review** rounds, the **review** skill sets the scope: the tests
+for what a round's fixes changed, then one full verify pass after the
+last round.
+
 ## Forbidden Language
 
 These phrases indicate a claim without evidence:

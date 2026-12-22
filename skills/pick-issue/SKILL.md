@@ -418,7 +418,7 @@ After simplify passes, invoke the **review** skill automatically.
 
 The review runs 5 iterations:
 1. Each round examines the diff against the plan/spec
-2. Issues found → fix immediately → re-verify
+2. Issues found → fix immediately → re-verify (scope as the **review** skill sets it)
 3. Next round starts fresh
 4. Continue until 5 rounds complete or a round finds no issues
 
@@ -426,7 +426,8 @@ The review runs 5 iterations:
 obvious", "just a bug fix", "the user is waiting" are not valid
 reasons. 5 rounds means launching 5 separate review agents, each
 reading the current diff fresh. If any round produces fixes, re-verify
-before the next round. Skipping this step is a recurring failure mode
+before the next round, in the scope the **review** skill sets; the full
+**verify** after the last round is required. Skipping this step is a recurring failure mode
 that has had to be called out across many PRs — the rule is absolute.
 
 **→ Next: proceed to Step 9 and Step 10 in the same turn.** "5 rounds
